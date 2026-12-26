@@ -736,6 +736,21 @@ mod tests {
         assert!(result.is_ok());
     }
 
+    /// Pins the signature to a value computed outside this crate, so a change
+    /// in the sha1 or base64 crates that alters the output fails here instead
+    /// of only against the live API.
+    #[test]
+    fn test_signature_known_value() {
+        let client = RackspaceClient::new("test_key", "test_secret", None, Some("TestAgent"))
+            .unwrap()
+            .with_clock(Box::new(MockClock));
+
+        assert_eq!(
+            client.generate_signature(),
+            "test_key:20230101120000:BQxcGTRsgZiRl3bJFYR4B9XbcWI="
+        );
+    }
+
     #[tokio::test]
     async fn test_list_domains_parsing() {
         let mock_server = MockServer::start().await;

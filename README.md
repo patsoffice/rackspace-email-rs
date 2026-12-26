@@ -21,14 +21,14 @@ Add the library to your `Cargo.toml`.
 
 ```toml
 [dependencies]
-rackspace-email = "0.2.0"
+rackspace-email = "0.3.0"
 tokio = { version = "1", features = ["full"] }
 ```
 
 ## Development
 
 **Optional: a Nix dev shell.** `flake.nix` pins the Rust toolchain (cargo, rustc,
-clippy, rustfmt) along with pkg-config, OpenSSL on Linux, `cargo-audit`,
+clippy, rustfmt) along with cmake, `cargo-audit`,
 `cargo-edit`, `just` and `jq`. The `justfile` wraps common tasks: `just update`
 (Cargo.lock and flake.lock), `just outdated` and `just upgrade` (major version
 bumps), `just audit`, and `just check` (the same checks CI runs). You don't need

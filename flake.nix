@@ -18,12 +18,6 @@
     flake-utils.lib.eachDefaultSystem (system:
       let
         pkgs = import nixpkgs { inherit system; };
-        isLinux = pkgs.stdenv.hostPlatform.isLinux;
-        # reqwest's default native-tls backend links OpenSSL on Linux. On macOS
-        # it uses Security.framework instead, so OpenSSL is only needed on Linux.
-        linuxPkgs = pkgs.lib.optionals isLinux [
-          pkgs.openssl
-        ];
       in
       {
         devShells.default = pkgs.mkShell {
@@ -32,8 +26,9 @@
             pkgs.rustc
             pkgs.clippy
             pkgs.rustfmt
-            # Finds OpenSSL for openssl-sys on Linux.
-            pkgs.pkg-config
+            # reqwest 0.13 defaults to rustls with the aws-lc-rs crypto backend
+            # (no OpenSSL); aws-lc-sys can build its C library with cmake.
+            pkgs.cmake
             # RustSec advisory check over Cargo.lock: `cargo audit`. Worth
             # running since the client handles Rackspace API credentials.
             pkgs.cargo-audit
@@ -44,7 +39,7 @@
             # Task runner for the justfile (dependency updates, checks).
             pkgs.just
             pkgs.jq
-          ] ++ linuxPkgs;
+          ];
         };
       });
 }

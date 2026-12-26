@@ -1,6 +1,6 @@
 use chrono::Utc;
 use rackspace_email::RackspaceClient;
-use rand::seq::SliceRandom;
+use rand::seq::IndexedRandom;
 use std::env;
 
 #[tokio::main]
@@ -40,9 +40,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let selected_domain_name = if let Some(d) = target_domain {
         Some(d)
     } else {
-        domains
-            .choose(&mut rand::thread_rng())
-            .map(|d| d.name.clone())
+        domains.choose(&mut rand::rng()).map(|d| d.name.clone())
     };
 
     if let Some(domain_name) = selected_domain_name {
